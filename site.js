@@ -8,9 +8,10 @@ nav.addEventListener('click', e => {
   if (e.target.tagName === 'A') { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
 });
 
-// Contact form. Set FORM_ENDPOINT to a form service URL to send messages directly from the page.
-// While it is empty, the form opens the visitor's email app with the message filled in.
-const FORM_ENDPOINT = '';
+// Contact form. Paste the Web3Forms access key (from web3forms.com) between the quotes to send messages
+// directly from the page. While it is empty, the form opens the visitor's email app instead.
+const WEB3FORMS_KEY = '';
+const FORM_ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : '';
 const form = document.getElementById('contact-form');
 if (form) {
   const status = document.getElementById('form-status');
@@ -32,9 +33,10 @@ if (form) {
       const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name, email: v('email'), message: v('message'), subject: 'Website enquiry from ' + name })
+        body: JSON.stringify({ access_key: WEB3FORMS_KEY, name, email: v('email'), message: v('message'), subject: 'Website enquiry from ' + name, from_name: 'Micmakin website' })
       });
-      if (!res.ok) throw new Error('send failed');
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok || !data.success) throw new Error('send failed');
       form.reset();
       status.textContent = 'Thank you. Your message has been sent and we will reply by email.';
     } catch (err) {

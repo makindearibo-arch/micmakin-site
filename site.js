@@ -10,7 +10,7 @@ nav.addEventListener('click', e => {
 
 // Contact form. Paste the Web3Forms access key (from web3forms.com) between the quotes to send messages
 // directly from the page. While it is empty, the form opens the visitor's email app instead.
-const WEB3FORMS_KEY = '';
+const WEB3FORMS_KEY = 'bf5404da-70ac-4f6c-acdf-3adad98355b8';
 const FORM_ENDPOINT = WEB3FORMS_KEY ? 'https://api.web3forms.com/submit' : '';
 const form = document.getElementById('contact-form');
 if (form) {

@@ -46,3 +46,32 @@ if (form) {
     }
   });
 }
+
+// Gallery: filter albums by business, and open photos in a full-screen viewer.
+const filters = document.querySelectorAll('.filter');
+if (filters.length) {
+  const albums = document.querySelectorAll('.album');
+  filters.forEach(b => b.addEventListener('click', () => {
+    filters.forEach(x => x.setAttribute('aria-pressed', String(x === b)));
+    albums.forEach(a => { a.hidden = b.dataset.filter !== 'all' && a.dataset.biz !== b.dataset.filter; });
+  }));
+  const box = document.getElementById('lightbox');
+  const img = document.getElementById('lb-img');
+  const cap = document.getElementById('lb-cap');
+  let shots = [], at = 0;
+  const show = i => {
+    at = (i + shots.length) % shots.length;
+    const s = shots[at];
+    img.src = s.dataset.full; img.alt = s.querySelector('img').alt; cap.textContent = s.dataset.caption;
+  };
+  document.querySelectorAll('.shot button').forEach(btn => btn.addEventListener('click', () => {
+    shots = [...document.querySelectorAll('.album:not([hidden]) .shot button')];
+    show(shots.indexOf(btn));
+    box.showModal();
+  }));
+  document.getElementById('lb-prev').addEventListener('click', () => show(at - 1));
+  document.getElementById('lb-next').addEventListener('click', () => show(at + 1));
+  document.getElementById('lb-close').addEventListener('click', () => box.close());
+  box.addEventListener('click', e => { if (e.target === box) box.close(); });
+  box.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
+}

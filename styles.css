@@ -249,3 +249,14 @@ p { margin: 0; }
 .steps li strong { display: block; }
 
 .row .body a { color: var(--orange-deep); font-weight: 600; }
+
+/* ---- Leadership ---- */
+.team-title { font-size: clamp(30px, 4vw, 52px); color: var(--brown); margin: 14px 0 clamp(28px, 4vw, 48px); }
+.team-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: clamp(24px, 3vw, 40px); align-items: start; }
+.member { display: grid; gap: 10px; }
+.member img { width: 100%; aspect-ratio: 1; object-fit: cover; object-position: top; border-radius: 20px; background: var(--line); margin-bottom: 8px; }
+.member h3 { font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; }
+.member .role { font-weight: 600; color: var(--orange-deep); font-size: 15px; letter-spacing: .04em; text-transform: uppercase; }
+.member p { color: #3A2E24; font-size: 16px; }
+.member a { font-weight: 600; color: var(--orange-deep); justify-self: start; }
+@media (max-width: 900px) { .team-grid { grid-template-columns: 1fr; max-width: 420px; } }

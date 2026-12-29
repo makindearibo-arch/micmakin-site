@@ -8,32 +8,37 @@ nav.addEventListener('click', e => {
   if (e.target.tagName === 'A') { nav.classList.remove('open'); btn.setAttribute('aria-expanded', 'false'); }
 });
 
-// Contact form: sends through FormSubmit (formsubmit.co), which forwards the message to info@micmakin.com.
-// If sending fails, the visitor is offered their own email app instead.
+// Contact form. Set FORM_ENDPOINT to a form service URL to send messages directly from the page.
+// While it is empty, the form opens the visitor's email app with the message filled in.
+const FORM_ENDPOINT = '';
 const form = document.getElementById('contact-form');
 if (form) {
   const status = document.getElementById('form-status');
   const sendBtn = document.getElementById('send-btn');
   const v = id => document.getElementById(id).value.trim();
+  const mailLink = name => 'mailto:info@micmakin.com?subject=' + encodeURIComponent('Website enquiry from ' + name) + '&body=' + encodeURIComponent(v('message') + '\n\n' + name + '\n' + v('email'));
+  if (!FORM_ENDPOINT) {
+    sendBtn.textContent = 'Open in email app';
+    status.textContent = 'This opens your email app with the message filled in. Press send there, or write to info@micmakin.com directly.';
+  }
   form.addEventListener('submit', async e => {
     e.preventDefault();
     if (v('company-website')) return; // spam trap
     const name = v('first-name') + ' ' + v('last-name');
+    if (!FORM_ENDPOINT) { location.href = mailLink(name); return; }
     sendBtn.disabled = true;
     status.textContent = 'Sending your message…';
     try {
-      const res = await fetch('https://formsubmit.co/ajax/info@micmakin.com', {
+      const res = await fetch(FORM_ENDPOINT, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
-        body: JSON.stringify({ name, email: v('email'), message: v('message'), _subject: 'Website enquiry from ' + name, _template: 'table' })
+        body: JSON.stringify({ name, email: v('email'), message: v('message'), subject: 'Website enquiry from ' + name })
       });
-      const data = await res.json().catch(() => ({}));
-      if (!res.ok || String(data.success) !== 'true') throw new Error('send failed');
+      if (!res.ok) throw new Error('send failed');
       form.reset();
       status.textContent = 'Thank you. Your message has been sent and we will reply by email.';
     } catch (err) {
-      const mail = 'mailto:info@micmakin.com?subject=' + encodeURIComponent('Website enquiry from ' + name) + '&body=' + encodeURIComponent(v('message') + '\n\n' + name + '\n' + v('email'));
-      status.innerHTML = 'We could not send your message from this page. <a href="' + mail + '">Send it from your email app</a> or write to info@micmakin.com.';
+      status.innerHTML = 'We could not send your message from this page. <a href="' + mailLink(name) + '">Send it from your email app</a> or write to info@micmakin.com.';
     } finally {
       sendBtn.disabled = false;
     }

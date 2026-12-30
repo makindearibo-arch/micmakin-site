@@ -75,3 +75,101 @@ if (filters.length) {
   box.addEventListener('click', e => { if (e.target === box) box.close(); });
   box.addEventListener('keydown', e => { if (e.key === 'ArrowLeft') show(at - 1); if (e.key === 'ArrowRight') show(at + 1); });
 }
+
+// Careers: open positions and applications. Vacancies are managed in the Micmakin HR app; this page
+// reads the published ones and sends applications through the HR app's public gateway. No key or
+// password lives here. If the list is empty or cannot be loaded, the page is left exactly as it is:
+// the general "email hr@micmakin.com" message.
+const CAREERS_API = 'https://hr.micmakin.com/api/careers';
+const applyForm = document.getElementById('apply-form');
+if (applyForm) {
+  const MAX_CV = 4 * 1024 * 1024;
+  const $ = id => document.getElementById(id);
+  const status = $('ap-status'), sendBtn = $('ap-send'), pick = $('ap-vacancy');
+  let token = '';
+  const say = (text, kind) => { status.textContent = text; status.className = 'hint' + (kind ? ' ' + kind : ''); };
+  const el = (tag, text, cls) => { const n = document.createElement(tag); if (text) n.textContent = text; if (cls) n.className = cls; return n; };
+  const niceDate = d => new Date(d + 'T12:00:00').toLocaleDateString('en-GB', { day: 'numeric', month: 'long', year: 'numeric' });
+  const load = async () => {
+    const res = await fetch(CAREERS_API, { headers: { Accept: 'application/json' } });
+    const data = await res.json();
+    token = data.token || '';
+    return Array.isArray(data.vacancies) ? data.vacancies : [];
+  };
+  const show = list => {
+    const box = $('vacancy-list');
+    box.textContent = ''; pick.textContent = '';
+    list.forEach(v => {
+      const card = el('article', '', 'vacancy');
+      card.append(el('h3', v.title));
+      const meta = [v.location, v.department, v.job_type, v.closing_date ? 'Apply by ' + niceDate(v.closing_date) : ''].filter(Boolean).join(' · ');
+      if (meta) card.append(el('p', meta, 'meta'));
+      if (v.description) card.append(el('p', v.description));
+      const reqs = String(v.requirements || '').split('\n').map(x => x.replace(/^[\s•*-]+/, '').trim()).filter(Boolean);
+      if (reqs.length) { const ul = el('ul'); reqs.forEach(r => ul.append(el('li', r))); card.append(el('strong', 'What we are looking for'), ul); }
+      const go = el('button', 'Apply for this position', 'btn btn-ghost');
+      go.type = 'button';
+      go.addEventListener('click', () => { pick.value = String(v.id); $('apply').scrollIntoView({ behavior: 'smooth' }); $('ap-name').focus({ preventScroll: true }); });
+      card.append(go);
+      box.append(card);
+      const opt = el('option', [v.title, v.location].filter(Boolean).join(', '));
+      opt.value = String(v.id);
+      pick.append(opt);
+    });
+    $('openings').hidden = $('apply').hidden = false;
+    $('apply-by-email').hidden = true;
+    $('careers-cta').href = '#openings';
+    $('careers-cta-text').textContent = list.length === 1 ? 'See the open position' : 'See ' + list.length + ' open positions';
+  };
+  load().then(list => { if (list.length) show(list); }).catch(() => {});
+
+  const readFile = file => new Promise((resolve, reject) => {
+    const r = new FileReader();
+    r.onload = () => resolve(String(r.result).split(',')[1] || '');
+    r.onerror = () => reject(new Error('read'));
+    r.readAsDataURL(file);
+  });
+  const post = body => fetch(CAREERS_API, { method: 'POST', headers: { 'Content-Type': 'application/json', Accept: 'application/json' }, body: JSON.stringify(body) })
+    .then(async res => ({ res, data: await res.json().catch(() => ({})) }));
+  const wait = ms => new Promise(r => setTimeout(r, ms));
+
+  applyForm.addEventListener('submit', async e => {
+    e.preventDefault();
+    const v = id => $(id).value.trim();
+    const file = $('ap-cv').files[0];
+    const bad = (id, text) => { say(text, 'error'); $(id).focus(); };
+    if (v('ap-name').length < 3) return bad('ap-name', 'Please enter your full name.');
+    if (v('ap-phone').replace(/\D/g, '').length < 7) return bad('ap-phone', 'Please enter a phone number we can reach you on.');
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v('ap-email'))) return bad('ap-email', 'Please enter a valid email address.');
+    if (!v('ap-town')) return bad('ap-town', 'Please tell us the town you live in.');
+    if (!file) return bad('ap-cv', 'Please attach your CV.');
+    if (!/\.(pdf|docx?)$/i.test(file.name)) return bad('ap-cv', 'Please attach your CV as a PDF or Word file.');
+    if (file.size > MAX_CV) return bad('ap-cv', 'Your CV is larger than 4 MB. Please attach a smaller file.');
+    sendBtn.disabled = true;
+    say('Sending your application. This can take a minute on a slow connection…');
+    try {
+      const body = { vacancyId: pick.value, name: v('ap-name'), phone: v('ap-phone'), email: v('ap-email'), town: v('ap-town'),
+        message: v('ap-message'), website: v('ap-website'), cv: { name: file.name, data: await readFile(file) } };
+      let out = await post({ ...body, token });
+      // The page was open too long, or the form was sent within seconds of loading: get a fresh pass and try once more.
+      if (!out.data.ok && (out.data.code === 'stale' || out.data.code === 'early')) {
+        if (out.data.code === 'stale') await load();
+        await wait(4500);
+        out = await post({ ...body, token });
+      }
+      if (out.data.ok) {
+        const title = pick.options[pick.selectedIndex] ? pick.options[pick.selectedIndex].textContent : 'this position';
+        applyForm.reset();
+        say('Thank you. We have received your application for ' + title + '. If you are shortlisted, our HR team will contact you by phone or email.', 'done');
+      } else if (out.data.message) {
+        say(out.data.message, 'error');
+        if (out.data.code === 'closed') load().then(list => { if (list.length) show(list); }).catch(() => {});
+      } else throw new Error('send failed');
+    } catch (err) {
+      status.className = 'hint error';
+      status.innerHTML = 'We could not send your application from this page. Please email your CV to <a href="mailto:hr@micmakin.com?subject=Job%20application">hr@micmakin.com</a>.';
+    } finally {
+      sendBtn.disabled = false;
+    }
+  });
+}

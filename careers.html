@@ -41,12 +41,39 @@
       </div>
       <div class="lead-stack">
         <p class="lead">Micmakin was founded to create stable jobs at home. If you want to grow with a Nigerian company that is still expanding, we would like to hear from you.</p>
-        <a class="btn btn-primary" href="mailto:hr@micmakin.com?subject=Job%20application">Send us your CV <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+        <a class="btn btn-primary" id="careers-cta" href="mailto:hr@micmakin.com?subject=Job%20application"><span id="careers-cta-text">Send us your CV</span> <svg class="arrow" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
       </div>
     </div>
   </section>
   <section class="rows">
     <div class="wrap">
+      <!-- Open positions come from the HR app (site.js). With none open, or if they cannot be loaded,
+           these two rows stay hidden and the page reads as it always has: email hr@micmakin.com. -->
+      <div class="row" id="openings" hidden>
+        <h2>Open positions</h2>
+        <div class="body" id="vacancy-list"></div>
+      </div>
+      <div class="row" id="apply" hidden>
+        <h2>Apply</h2>
+        <div class="body">
+          <form class="form" id="apply-form" novalidate>
+            <label for="ap-vacancy">Position <select id="ap-vacancy" name="vacancy" required></select></label>
+            <label for="ap-name">Full name <input id="ap-name" name="name" autocomplete="name" maxlength="120" required></label>
+            <div class="pair">
+              <label for="ap-phone">Phone number <input id="ap-phone" name="phone" type="tel" autocomplete="tel" maxlength="30" required></label>
+              <label for="ap-email">Email <input id="ap-email" name="email" type="email" autocomplete="email" maxlength="160" required></label>
+            </div>
+            <label for="ap-town">Town where you live <input id="ap-town" name="town" autocomplete="address-level2" maxlength="100" required></label>
+            <label for="ap-cv">Your CV <input id="ap-cv" name="cv" type="file" accept=".pdf,.doc,.docx,application/pdf,application/msword,application/vnd.openxmlformats-officedocument.wordprocessingml.document" required>
+              <span class="hint">PDF or Word file, up to 4 MB.</span></label>
+            <label for="ap-message">Anything you would like us to know (optional) <textarea id="ap-message" name="message" maxlength="3000"></textarea></label>
+            <input type="text" name="website" id="ap-website" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px">
+            <button class="btn btn-primary" type="submit" id="ap-send">Send application</button>
+            <p class="hint" id="ap-status" role="status">We use your details only to consider you for work at Micmakin. Applying is free.</p>
+          </form>
+          <p class="hint">No position that fits? Email your CV to <a href="mailto:hr@micmakin.com?subject=Job%20application">hr@micmakin.com</a> and tell us the kind of work you want.</p>
+        </div>
+      </div>
       <div class="row">
         <h2>Where you could work</h2>
         <div class="body">
@@ -59,7 +86,7 @@
           </ul>
         </div>
       </div>
-      <div class="row">
+      <div class="row" id="apply-by-email">
         <h2>How to apply</h2>
         <div class="body">
           <ul class="steps">

@@ -218,8 +218,8 @@ p { margin: 0; }
 .form { display: grid; gap: 18px; }
 .form .pair { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
 .form label { display: grid; gap: 6px; font-weight: 600; font-size: 15px; }
-.form input, .form textarea { font: inherit; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
-.form input:focus, .form textarea:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(31,15,122,.15); }
+.form input, .form textarea, .form select { font: inherit; padding: 13px 14px; border: 1.5px solid var(--line); border-radius: 10px; background: #fff; color: var(--ink); width: 100%; }
+.form input:focus, .form textarea:focus, .form select:focus { outline: none; border-color: var(--indigo); box-shadow: 0 0 0 3px rgba(31,15,122,.15); }
 .form textarea { min-height: 160px; resize: vertical; }
 .form button { justify-self: start; border: 0; cursor: pointer; font-family: var(--body); }
 .form .hint { color: var(--muted); font-size: 14px; }
@@ -289,3 +289,16 @@ p { margin: 0; }
 .lb-close { position: fixed; top: 16px; right: 16px; font-size: 28px; line-height: 1; }
 .lightbox :focus-visible { outline-color: #fff; }
 @media (max-width: 900px) { .shots { grid-template-columns: repeat(2, 1fr); } .lightbox[open] { grid-template-columns: 48px 1fr 48px; } .lb-nav { width: 38px; height: 38px; } }
+
+/* ---- Careers: open positions ---- */
+.row[hidden] { display: none; }
+.vacancy { display: grid; gap: 10px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
+.vacancy:last-child { border-bottom: 0; padding-bottom: 0; }
+.vacancy h3 { font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; }
+.row .body .vacancy .meta { color: var(--orange-deep); font-weight: 600; font-size: 15px; }
+.vacancy p { white-space: pre-line; }
+.vacancy .btn { justify-self: start; margin-top: 6px; background: none; cursor: pointer; font-family: var(--body); }
+.vacancy .btn:hover { background: var(--ink); }
+.form .hint a { color: var(--orange-deep); font-weight: 600; }
+.form .hint.error { color: #B42318; font-weight: 600; }
+.form .hint.done { color: #1B6B3A; font-weight: 600; }

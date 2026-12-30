@@ -101,6 +101,7 @@ if (applyForm) {
     box.textContent = ''; pick.textContent = '';
     list.forEach(v => {
       const card = el('article', '', 'vacancy');
+      card.id = 'job-' + v.id;
       card.append(el('h3', v.title));
       const meta = [v.location, v.department, v.job_type, v.closing_date ? 'Apply by ' + niceDate(v.closing_date) : ''].filter(Boolean).join(' · ');
       if (meta) card.append(el('p', meta, 'meta'));
@@ -121,7 +122,16 @@ if (applyForm) {
     $('careers-cta').href = '#openings';
     $('careers-cta-text').textContent = list.length === 1 ? 'See the open position' : 'See ' + list.length + ' open positions';
   };
-  load().then(list => { if (list.length) show(list); }).catch(() => {});
+  // A link shared from the HR app or scanned from a poster ends in ?job=<number> and opens on that position.
+  const wanted = new URLSearchParams(location.search).get('job');
+  load().then(list => {
+    if (!list.length) return;
+    show(list);
+    if (!wanted) return;
+    const card = $('job-' + wanted);
+    if (card) { pick.value = wanted; card.scrollIntoView(); }
+    else { $('vacancy-list').prepend(el('p', 'The position you were looking for is no longer open. These are the positions open now.', 'hint')); $('openings').scrollIntoView(); }
+  }).catch(() => {});
 
   const readFile = file => new Promise((resolve, reject) => {
     const r = new FileReader();

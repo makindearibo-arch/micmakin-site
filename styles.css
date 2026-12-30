@@ -292,6 +292,8 @@ p { margin: 0; }
 
 /* ---- Careers: open positions ---- */
 .row[hidden] { display: none; }
+.row, .vacancy { scroll-margin-top: 90px; }
+.row .body > .hint { color: var(--muted); font-size: 15px; }
 .vacancy { display: grid; gap: 10px; padding-bottom: 24px; border-bottom: 1px solid var(--line); }
 .vacancy:last-child { border-bottom: 0; padding-bottom: 0; }
 .vacancy h3 { font-size: 24px; line-height: 1.15; letter-spacing: -0.01em; }
